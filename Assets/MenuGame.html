@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAZARD CLEANER - Main Menu</title>
+    <!-- Tailwind CSS para estructura y responsividad -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes tipo máquina de escribir y stencil militar desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Share+Tech+Mono&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-charcoal: #121311;
+            --olive-muted: #5a6349;
+            --olive-bright: #7d8a64;
+            --rust-accent: #9c4221;
+            --rust-glow: rgba(156, 66, 33, 0.35);
+            --text-ash: #d4d3cd;
+            --text-dim: #7a7972;
+            --panel-bg: rgba(18, 20, 17, 0.72);
+            --border-tactical: rgba(125, 138, 100, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-charcoal);
+            color: var(--text-ash);
+            font-family: 'Share Tech Mono', 'Courier New', monospace;
+            overflow: hidden;
+        }
+
+        /* Fondo atmosférico con degradado de ceniza, óxido y verde oliva oscuro */
+        .wasteland-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 75% 30%, rgba(90, 99, 73, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 15% 85%, rgba(156, 66, 33, 0.12) 0%, transparent 50%),
+                linear-gradient(135deg, #0d0e0c 0%, #171915 48%, #10110f 100%);
+            z-index: 0;
+        }
+
+        /* Silueta ambiental sutil en el fondo (ruinas lejanas abstractas) */
+        .horizon-silhouette {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 35vh;
+            background: linear-gradient(to top, rgba(8, 9, 8, 0.9) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Canvas para partículas de ceniza y polvo flotante */
+        #ashCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Efecto de grano cinematográfico sutil */
+        .film-grain {
+            position: fixed;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E");
+            animation: grainShift 8s steps(10) infinite;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        @keyframes grainShift {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-2%, -3%); }
+            30% { transform: translate(3%, 2%); }
+            50% { transform: translate(-1%, 4%); }
+            70% { transform: translate(2%, -2%); }
+            90% { transform: translate(-3%, 1%); }
+        }
+
+        /* Efecto de viñeta oscura en los bordes */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 45%, rgba(5, 6, 5, 0.88) 100%);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        /* Tipografías temáticas */
+        .font-stencil {
+            font-family: 'Black Ops One', Impact, sans-serif;
+            letter-spacing: 0.12em;
+        }
+
+        .font-typewriter {
+            font-family: 'Special Elite', 'Courier New', monospace;
+        }
+
+        /* Botón principal JUGAR */
+        .btn-play {
+            position: relative;
+            background: linear-gradient(90deg, rgba(90, 99, 73, 0.25) 0%, rgba(18, 20, 17, 0.85) 100%);
+            border: 1px solid var(--olive-muted);
+            border-left: 4px solid var(--rust-accent);
+            color: var(--text-ash);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        .btn-play::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(156, 66, 33, 0.25), transparent);
+            transition: left 0.45s ease;
+        }
+
+        .btn-play:hover {
+            border-color: var(--olive-bright);
+            border-left-color: #d95d30;
+            background: linear-gradient(90deg, rgba(156, 66, 33, 0.28) 0%, rgba(30, 33, 28, 0.9) 100%);
+            transform: translateX(6px);
+            box-shadow: 0 0 22px rgba(156, 66, 33, 0.2);
+            color: #ffffff;
+        }
+
+        .btn-play:hover::before {
+            left: 100%;
+        }
+
+        .btn-play:active {
+            transform: translateX(3px) scale(0.99);
+        }
+
+        /* Botones secundarios discretos */
+        .btn-secondary {
+            position: relative;
+            color: var(--text-dim);
+            border-left: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            color: var(--text-ash);
+            border-left-color: var(--olive-bright);
+            padding-left: 1.1rem;
+            background: rgba(125, 138, 100, 0.06);
+        }
+
+        /* Panel de Estadísticas (Contenedor vacío estilo terminal/expediente táctico) */
+        .stats-dossier {
+            background-color: var(--panel-bg);
+            backdrop-filter: blur(6px);
+            border: 1px solid var(--border-tactical);
+            position: relative;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65), 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Cuadrícula táctica sutil en el interior vacío */
+        .tactical-grid {
+            background-size: 28px 28px;
+            background-image: 
+                linear-gradient(to right, rgba(125, 138, 100, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(125, 138, 100, 0.04) 1px, transparent 1px);
+        }
+
+        /* Esquinas tácticas recortadas / marcadores */
+        .corner-mark {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-color: var(--olive-bright);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .corner-tl { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+        .corner-tr { top: -1px; right: -1px; border-top: 2px solid; border-right: 2px solid; }
+        .corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid; border-left: 2px solid; }
+        .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+        /* Animación de pulso lento para indicadores de estado */
+        @keyframes pulseSlow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        .animate-pulse-slow {
+            animation: pulseSlow 2.5s infinite ease-in-out;
+        }
+
+        /* Barra de progreso al iniciar partida */
+        .progress-bar-fill {
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <!-- Capas de atmósfera -->
+    <div class="wasteland-bg"></div>
+    <div class="horizon-silhouette"></div>
+    <canvas id="ashCanvas"></canvas>
+    <div class="film-grain"></div>
+    <div class="vignette"></div>
+
+    <!-- Contenedor Principal de la Interfaz -->
+    <main class="relative z-10 w-full max-w-6xl h-screen max-h-[820px] px-6 py-8 md:px-12 md:py-12 flex flex-col justify-between">
+        
+        <!-- Cabecera Superior Discreta -->
+        <header class="flex items-center justify-between border-b border-[#7d8a64]/20 pb-3 text-xs tracking-widest text-[#7a7972]">
+            <div class="flex items-center gap-3">
+                <span class="inline-block w-2 h-2 rounded-full bg-[#7d8a64] animate-pulse-slow"></span>
+                <span>TACTICAL NETWORK // SECTOR 07</span>
+            </div>
+        </header>
+
+        <!-- Cuerpo Central: Menú Izquierdo + Panel Vacío Derecho -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 my-auto py-6 items-center overflow-y-auto lg:overflow-visible">
+            
+            <!-- COLUMNA IZQUIERDA: Título y Navegación -->
+            <section class="lg:col-span-5 flex flex-col justify-center space-y-8">
+                
+                <!-- Identidad del Juego (Discreta y sobria) -->
+                <div class="space-y-2">
+                    <p class="text-xs tracking-[0.28em] text-[#9c4221] uppercase font-semibold">
+                        CONTAINMENT PROTOCOL
+                    </p>
+                    <h1 class="font-stencil text-4xl sm:text-5xl text-[#d4d3cd] tracking-wider leading-none drop-shadow-md">
+                        HAZARD<span class="text-[#7d8a64]">.</span>CLEANER
+                    </h1>
+                    <p class="font-typewriter text-xs text-[#7a7972] pt-1">
+                        EXCLUSION ZONE // OFFLINE TERMINAL
+                    </p>
+                </div>
+
+                <!-- Botones de Acción -->
+                <nav class="flex flex-col space-y-3 w-full max-w-xs" aria-label="Main Menu">
+                    
+                    <!-- Botón Principal: PLAY -->
+                    <button id="btnPlay" type="button" class="btn-play w-full py-4 px-5 text-left rounded-sm flex items-center justify-between group cursor-pointer">
+                        <div>
+                            <span id="playBtnText" class="block text-xl font-bold tracking-[0.2em]">PLAY</span>
+                            <span id="playBtnSub" class="block text-[11px] text-[#7a7972] group-hover:text-[#d4d3cd] transition-colors mt-0.5">
+                                DEPLOY TO HOSTILE ZONE
+                            </span>
+                        </div>
+                        <!-- Icono táctico minimalista -->
+                        <svg id="playBtnIcon" class="w-5 h-5 text-[#9c4221] group-hover:text-[#d95d30] transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Barra de estado de búsqueda (oculta por defecto, aparece al hacer clic en PLAY) -->
+                    <div id="matchmakingStatus" class="hidden bg-[#121411]/90 border border-[#9c4221]/40 p-3 rounded-sm space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span id="statusLabel" class="text-[#d4d3cd] tracking-wider">SCANNING FREQUENCY...</span>
+                            <button id="btnCancelPlay" type="button" class="text-[11px] text-[#9c4221] hover:text-[#d95d30] underline cursor-pointer">
+                                CANCEL
+                            </button>
+                        </div>
+                        <div class="w-full h-1 bg-[#1e211c] overflow-hidden">
+                            <div id="progressBar" class="progress-bar-fill h-full bg-[#9c4221]"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-col space-y-1.5">
+                        <!-- Botón Secundario: OPTIONS -->
+                        <button id="btnOptions" type="button" class="btn-secondary w-full py-2.5 px-3 text-left text-sm tracking-[0.18em] rounded-sm cursor-pointer flex items-center justify-between">
+                            <span>OPTIONS</span>
+                            <span class="text-[10px] opacity-40">[SYS]</span>
+                        </button>
+
+                        <!-- Botón Secundario: QUIT -->
+                        <button id="btnExit" type="button" class="btn-secondary w-full py-2.5 px-3 text-left text-sm tracking-[0.18em] rounded-sm cursor-pointer flex items-center justify-between">
+                            <span>QUIT</span>
+                            <span class="text-[10px] opacity-40">[ESC]</span>
+                        </button>
+                    </div>
+                </nav>
+            </section>
+
+            <!-- COLUMNA DERECHA: Apartado Vacío para Estadísticas -->
+            <aside class="lg:col-span-7 h-full min-h-[300px] lg:min-h-[420px] flex flex-col">
+                <div class="stats-dossier flex-1 rounded-sm p-5 sm:p-6 flex flex-col justify-between">
+                    
+                    <!-- Marcadores de esquina tácticos -->
+                    <div class="corner-mark corner-tl"></div>
+                    <div class="corner-mark corner-tr"></div>
+                    <div class="corner-mark corner-bl"></div>
+                    <div class="corner-mark corner-br"></div>
+
+                    <!-- Encabezado discreto del apartado -->
+                    <div class="flex items-center justify-between border-b border-[#7d8a64]/20 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-[#7d8a64]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <h2 class="text-xs sm:text-sm tracking-[0.2em] text-[#d4d3cd] font-semibold">
+                                STATISTICS // COMBAT RECORD
+                            </h2>
+                        </div>
+                        <span class="text-[10px] tracking-widest text-[#7a7972] border border-[#7a7972]/30 px-2 py-0.5 rounded-sm">
+                            EMPTY DOSSIER
+                        </span>
+                    </div>
+
+                    <!-- Espacio Interior Limpio / Vacío listo para rellenar desde Unity o JS -->
+                    <div id="statsContainer" class="tactical-grid flex-1 my-4 border border-dashed border-[#7d8a64]/15 rounded-sm relative flex items-center justify-center">
+                    </div>
+
+                    <!-- Pie del expediente -->
+                    <div class="flex items-center justify-between text-[10px] tracking-widest text-[#7a7972] pt-2 border-t border-[#7d8a64]/15">
+                        <span>OPERATOR_ID: UNASSIGNED</span>
+                        <span>SYNC: STANDBY</span>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+
+    </main>
+
+    <!-- Modal Discreto para Opciones / Confirmación de Salida -->
+    <div id="tacticalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="stats-dossier w-full max-w-md p-6 rounded-sm space-y-5">
+            <div class="corner-mark corner-tl"></div>
+            <div class="corner-mark corner-tr"></div>
+            <div class="corner-mark corner-bl"></div>
+            <div class="corner-mark corner-br"></div>
+
+            <div class="border-b border-[#7d8a64]/25 pb-2 flex justify-between items-center">
+                <h3 id="modalTitle" class="text-sm tracking-[0.2em] text-[#d4d3cd] font-bold">SETTINGS</h3>
+                <span class="text-[10px] text-[#9c4221]">TERMINAL</span>
+            </div>
+
+            <div id="modalBody" class="text-xs text-[#a3a29b] space-y-4 font-typewriter leading-relaxed">
+                <!-- Contenido dinámico -->
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t border-[#7d8a64]/20">
+                <button id="modalCloseBtn" type="button" class="px-4 py-1.5 text-xs tracking-widest border border-[#7d8a64]/40 text-[#d4d3cd] hover:bg-[#7d8a64]/20 transition-colors cursor-pointer rounded-sm">
+                    CLOSE
+                </button>
+                <button id="modalConfirmBtn" type="button" class="hidden px-4 py-1.5 text-xs tracking-widest bg-[#9c4221]/80 border border-[#9c4221] text-white hover:bg-[#9c4221] transition-colors cursor-pointer rounded-sm">
+                    CONFIRM
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * UNITY BRIDGE INTERFACE
+         * Permite comunicarse fácilmente con Unity (WebView / Embedded Browser)
+         */
+        const UnityBridge = {
+            sendEvent(eventName, payload = {}) {
+                // Soporte para Vuplex / Embedded Browser / WebGL SendMessage
+                if (window.vuplex) {
+                    window.vuplex.postMessage({ type: eventName, data: payload });
+                } else if (typeof unityInstance !== 'undefined') {
+                    unityInstance.SendMessage('MainMenuController', 'OnWebMessage', JSON.stringify({ eventName, payload }));
+                }
+                console.log(`[UnityBridge] Event dispatched: ${eventName}`, payload);
+            },
+            // Función expuesta para que Unity pueda inyectar HTML o métricas en el panel vacío
+            setStatsContent(htmlContent) {
+                const container = document.getElementById('statsContainer');
+                if (container) {
+                    container.classList.remove('items-center', 'justify-center');
+                    container.innerHTML = htmlContent;
+                }
+            }
+        };
+        window.UnityBridge = UnityBridge;
+
+        /**
+         * 1. SISTEMA DE PARTÍCULAS ATMOSFÉRICAS (CENIZA Y POLVO EN SUSPENSIÓN)
+         */
+        const canvas = document.getElementById('ashCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const particleCount = 65;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class AshParticle {
+            constructor() {
+                this.reset(true);
+            }
+
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : canvas.height + 10;
+                this.size = Math.random() * 2.2 + 0.5;
+                this.speedY = -(Math.random() * 0.35 + 0.1); // Flota suavemente hacia arriba
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.45 + 0.1;
+                // Algunas partículas tienen un brillo tenue de brasa apagada, la mayoría son ceniza gris
+                this.isEmber = Math.random() > 0.88;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = Math.random() * 0.02 + 0.005;
+            }
+
+            update() {
+                this.wobble += this.wobbleSpeed;
+                this.x += this.speedX + Math.sin(this.wobble) * 0.25;
+                this.y += this.speedY;
+
+                if (this.y < -10 || this.x < -10 || this.x > canvas.width + 10) {
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                if (this.isEmber) {
+                    ctx.fillStyle = `rgba(185, 78, 38, ${this.opacity})`;
+                } else {
+                    ctx.fillStyle = `rgba(195, 194, 186, ${this.opacity * 0.7})`;
+                }
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new AshParticle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        initParticles();
+        animateParticles();
+
+        /**
+         * 2. INTERACTIVIDAD DEL MENÚ (PLAY, OPTIONS, QUIT)
+         */
+        const btnPlay = document.getElementById('btnPlay');
+        const playBtnText = document.getElementById('playBtnText');
+        const playBtnSub = document.getElementById('playBtnSub');
+        const matchmakingStatus = document.getElementById('matchmakingStatus');
+        const statusLabel = document.getElementById('statusLabel');
+        const progressBar = document.getElementById('progressBar');
+        const btnCancelPlay = document.getElementById('btnCancelPlay');
+
+        let isSearching = false;
+        let searchInterval = null;
+        let progress = 0;
+
+        btnPlay.addEventListener('click', () => {
+            if (isSearching) return;
+            isSearching = true;
+            progress = 0;
+
+            UnityBridge.sendEvent('ON_PLAY_CLICKED');
+
+            // Feedback visual inmediato en el botón
+            playBtnText.textContent = 'INITIALIZING...';
+            playBtnSub.textContent = 'ESTABLISHING TACTICAL LINK';
+            btnPlay.style.borderLeftColor = '#d95d30';
+            matchmakingStatus.classList.remove('hidden');
+            progressBar.style.width = '0%';
+
+            const stages = [
+                { pct: 25, text: 'SCANNING FREQUENCY...' },
+                { pct: 55, text: 'VERIFYING DROP ZONE...' },
+                { pct: 85, text: 'SYNCING LOADOUT...' },
+                { pct: 100, text: 'DEPLOYMENT READY.' }
+            ];
+
+            let step = 0;
+            searchInterval = setInterval(() => {
+                if (step < stages.length) {
+                    progressBar.style.width = stages[step].pct + '%';
+                    statusLabel.textContent = stages[step].text;
+                    step++;
+                } else {
+                    clearInterval(searchInterval);
+                    setTimeout(() => {
+                        if (isSearching) {
+                            statusLabel.textContent = 'LOADING SCENE...';
+                            UnityBridge.sendEvent('ON_LOAD_LEVEL');
+                        }
+                    }, 600);
+                }
+            }, 650);
+        });
+
+        btnCancelPlay.addEventListener('click', () => {
+            UnityBridge.sendEvent('ON_PLAY_CANCELLED');
+            resetPlayState();
+        });
+
+        function resetPlayState() {
+            isSearching = false;
+            clearInterval(searchInterval);
+            playBtnText.textContent = 'PLAY';
+            playBtnSub.textContent = 'DEPLOY TO HOSTILE ZONE';
+            btnPlay.style.borderLeftColor = '';
+            matchmakingStatus.classList.add('hidden');
+            progressBar.style.width = '0%';
+        }
+
+        /**
+         * 3. MODAL TÁCTICO PARA OPCIONES Y SALIR
+         */
+        const modal = document.getElementById('tacticalModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+        document.getElementById('btnOptions').addEventListener('click', () => {
+            UnityBridge.sendEvent('ON_OPTIONS_OPENED');
+            modalTitle.textContent = 'SYSTEM OPTIONS';
+            modalConfirmBtn.classList.add('hidden');
+            modalBody.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span>AIM SENSITIVITY</span>
+                        <span class="text-[#d4d3cd]">2.4</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>AMBIENT VOLUME</span>
+                        <span class="text-[#d4d3cd]">80%</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span>FILM GRAIN / VIGNETTE</span>
+                        <span class="text-[#7d8a64]">ENABLED</span>
+                    </div>
+                </div>
+            `;
+            openModal();
+        });
+
+        document.getElementById('btnExit').addEventListener('click', () => {
+            modalTitle.textContent = 'ABORT SESSION';
+            modalConfirmBtn.classList.remove('hidden');
+            modalBody.innerHTML = `
+                <p>Are you sure you want to disconnect from the terminal and quit the game?</p>
+            `;
+            openModal();
+        });
+
+        modalConfirmBtn.addEventListener('click', () => {
+            UnityBridge.sendEvent('ON_QUIT_CONFIRMED');
+            modalBody.innerHTML = `<p class="text-[#9c4221]">SESSION TERMINATED. SHUTTING DOWN...</p>`;
+            modalConfirmBtn.classList.add('hidden');
+            resetPlayState();
+        });
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Soporte para tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        function openModal() {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
